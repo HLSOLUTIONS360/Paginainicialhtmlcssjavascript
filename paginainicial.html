@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curso de JavaScript - HL Solutions 360</title>
+  <style>
+    /* ====== ESTILO GERAL ====== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #000;
+      color: #f0f0f0;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 2;
+    }
+
+    header h1 {
+      color: #FFD700;
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    header p {
+      color: #ccc;
+      font-size: 1rem;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* ====== TERMINAL ANIMADO ====== */
+    #terminal {
+      background: rgba(17, 17, 17, 0.85);
+      border: 1px solid #222;
+      border-radius: 12px;
+      width: 80%;
+      max-width: 600px;
+      height: 200px;
+      padding: 20px;
+      font-family: monospace;
+      font-size: 1rem;
+      color: #0f0;
+      overflow: hidden;
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.25);
+      position: relative;
+      z-index: 2;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      background-color: #0f0;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* ====== BOTÕES ====== */
+    .buttons {
+      margin-top: 40px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      background: #FFD700;
+      color: #000;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: scale(1.08);
+      background: #fff35c;
+    }
+
+    /* ====== RODAPÉ ====== */
+    footer {
+      position: absolute;
+      bottom: 15px;
+      font-size: 0.9rem;
+      color: #777;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fundo animado -->
+  <canvas id="particles"></canvas>
+
+  <header>
+    <h1>HL Solutions 360</h1>
+    <p>Transforme ideias em código e código em resultados.</p>
+  </header>
+
+  <div id="terminal">
+    <span id="text"></span><span class="cursor"></span>
+  </div>
+
+  <div class="buttons">
+    <a href="https://replit.com/" target="_blank" class="btn">▶ Iniciar Aula</a>
+    <a href="#" class="btn">📘 Apostila</a>
+    <a href="#" class="btn">💻 Projetos</a>
+    <a href="#" class="btn">🏆 Desafios</a>
+    <a href="https://www.youtube.com/@HLSolutions360" target="_blank" class="btn">🎥 Canal HL Solutions 360</a>
+  </div>
+
+  <footer>© 2025 HL Solutions 360 | Desenvolvido por Heitor Pereira</footer>
+
+  <script>
+    // ====== EFEITO DE DIGITAÇÃO NO TERMINAL ======
+    const textElement = document.getElementById("text");
+    const textLines = [
+      "console.log('Bem-vindo ao Curso de JavaScript!');",
+      "let sucesso = 'O aprendizado começa agora!';",
+      "alert(sucesso);"
+    ];
+
+    let lineIndex = 0;
+    let charIndex = 0;
+
+    function typeLine() {
+      if (lineIndex < textLines.length) {
+        if (charIndex < textLines[lineIndex].length) {
+          textElement.textContent += textLines[lineIndex].charAt(charIndex);
+          charIndex++;
+          setTimeout(typeLine, 50);
+        } else {
+          textElement.textContent += "\n";
+          lineIndex++;
+          charIndex = 0;
+          setTimeout(typeLine, 600);
+        }
+      }
+    }
+    typeLine();
+
+    // ====== FUNDO ANIMADO DE PARTÍCULAS ======
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particlesArray = [];
+    const particleCount = 80;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 1;
+        this.speedX = (Math.random() - 0.5) * 0.6;
+        this.speedY = (Math.random() - 0.5) * 0.6;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+        ctx.fillStyle = '#FFD700';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function connectParticles() {
+      for (let a = 0; a < particlesArray.length; a++) {
+        for (let b = a; b < particlesArray.length; b++) {
+          let dx = particlesArray[a].x - particlesArray[b].x;
+          let dy = particlesArray[a].y - particlesArray[b].y;
+          let distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance < 120) {
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.1)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function initParticles() {
+      for (let i = 0; i < particleCount; i++) {
+        particlesArray.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particlesArray.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      connectParticles();
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
